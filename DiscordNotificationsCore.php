@@ -418,7 +418,7 @@ class DiscordNotificationsCore {
 
 		$message = self::msg( 'discordnotifications-block-user',
 			self::getDiscordUserText( $user ),
-			self::getDiscordUserText( $block->getTarget() ),
+			self::getDiscordUserText( $block->getTargetUserIdentity() ),
 			$mReason == "" ? "" : self::msg( 'discordnotifications-block-user-reason' ) . " '" . $mReason . "'.",
 			$block->mExpiry,
 			"<" . self::parseurl( $wgDiscordNotificationWikiUrl . $wgDiscordNotificationWikiUrlEnding . $wgDiscordNotificationWikiUrlEndingBlockList ) . "|" . self::msg( 'discordnotifications-block-user-list' ) . ">." );
