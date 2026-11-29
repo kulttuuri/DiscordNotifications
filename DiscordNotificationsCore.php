@@ -1,4 +1,7 @@
 <?php
+
+use MediaWiki\MediaWikiServices;
+
 class DiscordNotificationsCore {
 	/**
 	 * Replaces some special characters on urls. This has to be done as Discord webhook api does not accept urlencoded text.
@@ -431,12 +434,19 @@ class DiscordNotificationsCore {
 		global $wgDiscordNotificationUserGroupsChanged;
 		if ( !$wgDiscordNotificationUserGroupsChanged ) return;
 
+		if ( defined( 'MW_VERSION' ) && version_compare( MW_VERSION, '1.35', '>=' ) ) { // User::getGroups was deprecated in MediaWiki 1.35
+			$userGroupManager = MediaWikiServices::getInstance()->getUserGroupManager();
+			$userGroups = $userGroupManager->getUserGroups($user);
+		} else {
+			$userGroups = $user->getGroups();
+		}
+
 		global $wgDiscordNotificationWikiUrl, $wgDiscordNotificationWikiUrlEnding, $wgDiscordNotificationWikiUrlEndingUserRights;
 		$message = self::msg( 'discordnotifications-change-user-groups-with-old',
 			self::getDiscordUserText( $performer ),
 			self::getDiscordUserText( $user ),
 			implode( ", ", array_keys( $oldUGMs ) ),
-			implode( ", ", $user->getGroups() ),
+			implode( ", ", $userGroups ),
 			"<" . self::parseurl( $wgDiscordNotificationWikiUrl . $wgDiscordNotificationWikiUrlEnding . $wgDiscordNotificationWikiUrlEndingUserRights . self::getDiscordUserText( $performer ) ) . "|" . self::msg( 'discordnotifications-view-user-rights' ) . ">." );
 		self::pushDiscordNotify( $message, $user, 'user_groups_changed' );
 		return true;
