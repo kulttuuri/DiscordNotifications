@@ -1,5 +1,10 @@
 # Discord MediaWiki
 
+> [!IMPORTANT]
+> This project has not been actively maintained for some time.
+> **For a more up-to-date version of this extension, I recommend checking out [this fork](https://github.com/miraheze/DiscordNotifications).**
+
+ 
 This is a extension for [MediaWiki](https://www.mediawiki.org/wiki/MediaWiki) that sends notifications of actions in your Wiki like editing, adding or removing a page into [Discord](https://discordapp.com/) channel.
 
 > Looking for extension that can send notifications to [HipChat](https://github.com/kulttuuri/hipchat_mediawiki) or [Slack](https://github.com/kulttuuri/slack_mediawiki)?
