@@ -103,10 +103,25 @@ class DiscordNotificationsCore {
 	}
 
 	/**
+	 * Moves, protection changes and imports historically bypass prefix exclusions.
+	 * Only filter those events when specific pages have been selected.
+	 */
+	private static function hasInclusionList() {
+		global $wgDiscordIncludeNotificationsOnlyFrom;
+		return is_array( $wgDiscordIncludeNotificationsOnlyFrom ) && $wgDiscordIncludeNotificationsOnlyFrom;
+	}
+
+	/**
 	 * Returns whether the given title should be excluded
 	 */
 	private static function titleIsExcluded( $title ) {
-		global $wgDiscordExcludeNotificationsFrom;
+		global $wgDiscordIncludeNotificationsOnlyFrom, $wgDiscordExcludeNotificationsFrom;
+		if ( self::hasInclusionList() ) {
+			// Flow can supply a database key. Keep the original value for prefix exclusions.
+			$pageName = strtr( (string)$title, '_', ' ' );
+			if ( !in_array( $pageName, $wgDiscordIncludeNotificationsOnlyFrom, true ) ) return true;
+		}
+
 		if ( is_array( $wgDiscordExcludeNotificationsFrom ) && count( $wgDiscordExcludeNotificationsFrom ) > 0 ) {
 			foreach ( $wgDiscordExcludeNotificationsFrom as &$currentExclude ) {
 				if ( 0 === strpos( $title, $currentExclude ) ) return true;
@@ -276,6 +291,7 @@ class DiscordNotificationsCore {
 	public static function onDiscordArticleMoved( $title, $newtitle, $user, $oldid, $newid, $reason = null ) {
 		global $wgDiscordNotificationMovedArticle;
 		if ( !$wgDiscordNotificationMovedArticle ) return;
+		if ( self::hasInclusionList() && self::titleIsExcluded( $title ) && self::titleIsExcluded( $newtitle ) ) return;
 
 		$message = self::msg( 'discordnotifications-article-moved',
 			self::getDiscordUserText( $user ),
@@ -293,6 +309,7 @@ class DiscordNotificationsCore {
 	public static function onDiscordArticleProtected( $article = null, $user = null, $protect = false, $reason = "", $moveonly = false ) {
 		global $wgDiscordNotificationProtectedArticle;
 		if ( !$wgDiscordNotificationProtectedArticle ) return;
+		if ( self::hasInclusionList() && self::titleIsExcluded( $article->getTitle() ) ) return;
 
 		$message = self::msg( 'discordnotifications-article-protected',
 			self::getDiscordUserText( $user ),
@@ -310,6 +327,7 @@ class DiscordNotificationsCore {
 	public static function onDiscordAfterImportPage( $title = null, $origTitle = null, $revCount = null, $sRevCount = null, $pageInfo = null ) {
 		global $wgDiscordNotificationAfterImportPage;
 		if ( !$wgDiscordNotificationAfterImportPage ) return;
+		if ( self::hasInclusionList() && self::titleIsExcluded( $title ) ) return;
 
 		$message = self::msg( 'discordnotifications-import-complete',
 			self::getDiscordTitleText( $title ) );

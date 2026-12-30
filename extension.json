@@ -71,6 +71,7 @@
 		"DiscordIncludePageUrls": true,
 		"DiscordIncludeUserUrls": true,
 		"DiscordIgnoreMinorEdits": false,
+		"DiscordIncludeNotificationsOnlyFrom": [],
 		"DiscordExcludeNotificationsFrom": [],
 		"DiscordExcludedPermission": "",
 		"DiscordNotificationWikiUrl": "",
