@@ -126,6 +126,18 @@ By default notifications from all users will be sent to your Discord room. If yo
 $wgDiscordExcludedPermission = "";
 ```
 
+### Limit article notifications to specific pages
+
+To receive article notifications for just one page, set its full title in `LocalSettings.php`.
+
+```php
+$wgDiscordIncludeNotificationsOnlyFrom = ["Main Page"];
+```
+
+You can list more titles. Include the namespace where applicable, as in `"Help:Editing"`. Use spaces and match capitalization exactly. `"Main Page"` does not include `"Main Page/Archive"`.
+
+A move is reported if either the old or new title matches. Excluded prefixes still take precedence for each title. The default empty list (`[]`) leaves notifications unchanged. User and file upload notifications are independent of this setting.
+
 ### Disable notifications from certain pages / namespaces
 
 You can exclude notifications from certain namespaces / articles by adding them into this array. Note: This targets all pages starting with the name.
